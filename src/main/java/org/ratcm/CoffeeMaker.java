@@ -85,22 +85,12 @@ public class CoffeeMaker {
 	 * @param amtPaid
 	 * @return int
 	 */
-	public int makeCoffee(int recipeToPurchase, int amtPaid) {
-		int change = 0;
-
-		if (getRecipes()[recipeToPurchase] == null) {
-			change = amtPaid;
-		} else if (getRecipes()[recipeToPurchase].getPrice() <= amtPaid) {
-			if (inventory.useIngredients(getRecipes()[recipeToPurchase])) {
-				change = amtPaid - getRecipes()[recipeToPurchase].getPrice();
-			} else {
-				change = amtPaid;
-			}
-		} else {
-			change = amtPaid;
+	public int makeCoffee(int recipeNb, int amtPaid) {
+		Recipe recipe = getRecipes()[recipeNb];
+		if (recipe == null || recipe.getPrice() > amtPaid) {
+			return amtPaid;
 		}
-
-		return change;
+		return inventory.useIngredients(recipe) ? amtPaid - recipe.getPrice() : amtPaid;
 	}
 
 	/**
