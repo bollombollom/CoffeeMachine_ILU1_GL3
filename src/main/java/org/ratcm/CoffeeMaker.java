@@ -1,6 +1,6 @@
 package org.ratcm;
 
-import org.ratcm.exceptions.*;
+import org.ratcm.exceptions.InventoryException;
 
 public class CoffeeMaker {
 	/** Array of recipes in coffee maker */
@@ -54,18 +54,18 @@ public class CoffeeMaker {
 	/**
 	 * Returns true if inventory was successfully added
 	 * 
-	 * @param coffeeQty
-	 * @param milkQty
-	 * @param sugarQty
-	 * @param chocolateQty
+	 * @param amtCoffee
+	 * @param amtMilk
+	 * @param amtSugar
+	 * @param amtChocolate
 	 * @return boolean
 	 */
-	public void addInventory(int coffeeQty, int milkQty, int sugarQty, int chocolateQty)
+	public void addInventory(String amtCoffee, String amtMilk, String amtSugar, String amtChocolate)
 			throws InventoryException {
-		inventory.setCoffee(inventory.getCoffee() + coffeeQty);
-		inventory.setMilk(inventory.getMilk() + milkQty);
-		inventory.setSugar(inventory.getSugar() + sugarQty);
-		inventory.setChocolate(inventory.getChocolate() + chocolateQty);
+		inventory.addCoffee(amtCoffee);
+		inventory.addMilk(amtMilk);
+		inventory.addSugar(amtSugar);
+		inventory.addChocolate(amtChocolate);
 	}
 
 	/**
@@ -85,17 +85,17 @@ public class CoffeeMaker {
 	 * @param amtPaid
 	 * @return int
 	 */
-	public int makeCoffee(int recipeNb, int amtPaid) {
+	public int makeCoffee(int recipeToPurchase, int amtPaid) {
 		int change = 0;
 
-		final Recipe recipeToPurchase = getRecipes()[recipeNb];
-		final int beveragePrice = recipeToPurchase != null
-				? recipeToPurchase.getPrice()
-				: null;
-		if ((recipeToPurchase != null)
-				&& (beveragePrice <= amtPaid)
-				&& (inventory.useIngredients(recipeToPurchase))) {
-			change = amtPaid - beveragePrice;
+		if (getRecipes()[recipeToPurchase] == null) {
+			change = amtPaid;
+		} else if (getRecipes()[recipeToPurchase].getPrice() <= amtPaid) {
+			if (inventory.useIngredients(getRecipes()[recipeToPurchase])) {
+				change = amtPaid - getRecipes()[recipeToPurchase].getPrice();
+			} else {
+				change = amtPaid;
+			}
 		} else {
 			change = amtPaid;
 		}
